@@ -16,7 +16,7 @@ NODE_MODULE_VOLUMES := -v $(APP_DIR)/node_modules -v $(APP_DIR)/packages/sysdyn-
 RUN_BASE := $(CONTAINER_RUNTIME) run --rm $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE)
 RUN_IT := $(CONTAINER_RUNTIME) run --rm -it $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE)
 
-.PHONY: help build test test-core build-core demo demo-image up down logs shell clean
+.PHONY: help build test test-core build-core build-cli cli demo demo-image up down logs shell clean
 
 help:
 	@echo ""
@@ -26,6 +26,8 @@ help:
 	@echo "  make test         Run all tests in container"
 	@echo "  make test-core    Run core tests in container"
 	@echo "  make build-core   Build core package in container"
+	@echo "  make build-cli    Build core + CLI packages in container"
+	@echo "  make cli          Run the Monte Carlo CLI (pass ARGS=\"...\")"
 	@echo "  make demo         Run interactive demo (foreground, live source, http://localhost:$(PORT))"
 	@echo "  make demo-image   Run interactive demo from image contents (foreground)"
 	@echo "  make up           Start demo via compose (detached, http://localhost:$(PORT))"
@@ -52,6 +54,16 @@ test-core: build
 
 build-core: build
 	$(RUN_BASE) npm run build -w packages/sysdyn-core
+
+build-cli: build
+	$(RUN_BASE) npm run build -w packages/sysdyn-core
+	$(RUN_BASE) npm run build -w packages/sysdyn-cli
+
+# Run the Monte Carlo CLI. Example:
+#   make cli ARGS="run plans/hp-teams-sweep.yaml"
+#   make cli ARGS="to-csv outcomes/hp-teams-sweep.json"
+cli: build-cli
+	$(RUN_BASE) node packages/sysdyn-cli/dist/cli.js $(ARGS)
 
 demo: build
 	$(CONTAINER_RUNTIME) run --rm -it -p $(PORT):5173 $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE) npm run dev:demo -- --host 0.0.0.0

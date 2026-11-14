@@ -1,0 +1,31 @@
+version: "1"
+plan:
+  id: hp-teams-sweep
+  title: HP Teams — sweep arrival and learning rate
+  description: >-
+    Monte Carlo over the high-performance team model: uncertain work arrival
+    (normal) and learning-by-doing rate (uniform). Records final delivered
+    work and the peak backlog, and tests two goals. Edit `inputs`,
+    `outputs`, or `thresholds` and re-run to ask a different question.
+  model: hp-teams
+  runs: 1000
+  seed: 42
+  time:
+    start: 0
+    stop: 52
+    dt: 0.5
+    unit: week
+  inputs:
+    - variable: incoming_rate
+      distribution: { type: normal, mean: 8, std: 1.5, min: 3 }
+    - variable: learning_rate
+      distribution: { type: uniform, min: 0.15, max: 0.35 }
+  outputs:
+    - { id: final_delivered, expr: "delivered", at: end }
+    - { id: peak_backlog, expr: "backlog", at: { from: 0, to: 52, reduce: max } }
+    - { id: final_capability, expr: "capability", at: end }
+    - { id: final_energy, expr: "energy", at: end }
+  thresholds:
+    - { id: on-time, when: "final_delivered >= 325" }
+    - { id: backlog-safe, when: "peak_backlog < 120" }
+    - { id: healthy-energy, when: "final_energy >= 58" }

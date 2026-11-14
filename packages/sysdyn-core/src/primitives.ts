@@ -1,3 +1,5 @@
+import type { RNG } from './rng.js';
+
 export interface PrimitiveState {
   delays: Record<string, { buffer: number[]; index: number; initialized: boolean; lastStep: number }>;
   smooths: Record<string, { value: number; initialized: boolean; lastStep: number }>;
@@ -18,7 +20,7 @@ export function commitStep(state: PrimitiveState) {
   state.committed = true;
 }
 
-export function makePrimitiveFunctions(state: PrimitiveState, tRef: { t: number; dt: number }) {
+export function makePrimitiveFunctions(state: PrimitiveState, tRef: { t: number; dt: number }, rng: RNG = Math.random) {
   const step = (height: number, stepTime: number) => (tRef.t >= stepTime - 1e-12 ? height : 0);
 
   const pulse = (volume: number, firstPulse: number, interval: number = 0) => {
@@ -43,7 +45,7 @@ export function makePrimitiveFunctions(state: PrimitiveState, tRef: { t: number;
     return slope * (effectiveT - startTime);
   };
 
-  const rand = (min = 0, max = 1) => min + Math.random() * (max - min);
+  const rand = (min = 0, max = 1) => min + rng() * (max - min);
 
   const smooth = (input: number, averagingTime: number, initial?: number, key = '__smooth_default__') => {
     const k = key;
