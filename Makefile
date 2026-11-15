@@ -12,7 +12,7 @@ APP_DIR := /app
 PORT ?= 5173
 VOLUME_FLAGS := $(shell [ "$(CONTAINER_RUNTIME)" = "podman" ] && echo ":Z" || echo "")
 # Keep container-installed dependencies when mounting source from host
-NODE_MODULE_VOLUMES := -v $(APP_DIR)/node_modules -v $(APP_DIR)/packages/sysdyn-core/node_modules -v $(APP_DIR)/packages/sysdyn-demo/node_modules
+NODE_MODULE_VOLUMES := -v $(APP_DIR)/node_modules -v $(APP_DIR)/packages/sysdyn-core/node_modules -v $(APP_DIR)/packages/sysdyn-demo/node_modules -v $(APP_DIR)/packages/sysdyn-cli/node_modules
 RUN_BASE := $(CONTAINER_RUNTIME) run --rm $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE)
 RUN_IT := $(CONTAINER_RUNTIME) run --rm -it $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE)
 
