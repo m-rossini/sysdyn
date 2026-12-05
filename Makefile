@@ -7,9 +7,12 @@ COMPOSE := $(shell \
 	elif command -v podman-compose >/dev/null 2>&1; then echo "podman-compose"; \
 	elif command -v docker-compose >/dev/null 2>&1; then echo "docker-compose"; \
 	else echo ""; fi)
+# Shared cross-project port allocation (sibling workspace hub).
+-include ../workspace/ports.mk
+
 IMAGE := sysdyn:dev
 APP_DIR := /app
-PORT ?= 5173
+PORT ?= $(or $(SYSDYN_PORT_DEMO),5173)
 VOLUME_FLAGS := $(shell [ "$(CONTAINER_RUNTIME)" = "podman" ] && echo ":Z" || echo "")
 # Keep container-installed dependencies when mounting source from host
 NODE_MODULE_VOLUMES := -v $(APP_DIR)/node_modules -v $(APP_DIR)/packages/sysdyn-core/node_modules -v $(APP_DIR)/packages/sysdyn-demo/node_modules -v $(APP_DIR)/packages/sysdyn-cli/node_modules
