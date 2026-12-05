@@ -1,4 +1,5 @@
 import type { ModelDef, SysDynConfig, SimulationResult, SimulationPoint } from './types.js';
+import type { RNG } from './rng.js';
 import { compileExpression } from './math.js';
 import { instrumentStatefulCalls } from './expr.js';
 import { createPrimitiveState, makePrimitiveFunctions, beginStep, commitStep } from './primitives.js';
@@ -9,6 +10,8 @@ export type Integrator = 'euler' | 'rk4';
 export interface SimOptions {
   integrator?: Integrator;
   validate?: boolean;
+  /** Random source for the `rand` primitive. Defaults to Math.random. */
+  rng?: RNG;
 }
 
 const STATEFUL_RE = /\b(delay|smooth|delay1|delay3|trend)\s*\(/i;
@@ -69,7 +72,7 @@ export function simulate(config: SysDynConfig, options: SimOptions = {}): Simula
 
   const primitiveState = createPrimitiveState();
   const tRef = { t: start, dt };
-  const primitives = makePrimitiveFunctions(primitiveState, tRef);
+  const primitives = makePrimitiveFunctions(primitiveState, tRef, options.rng ?? Math.random);
 
   const state: Record<string, number> = {};
   for (const p of params) state[p.name] = p.value;

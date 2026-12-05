@@ -7,6 +7,8 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "dev:demo": "npm run dev -w packages/sysdyn-demo"
+    "dev:demo": "npm run dev -w packages/sysdyn-demo",
+    "build:cli": "npm run build -w packages/sysdyn-core && npm run build -w packages/sysdyn-cli",
+    "cli": "node packages/sysdyn-cli/dist/cli.js"
   }
 }

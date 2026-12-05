@@ -6,6 +6,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY packages/sysdyn-core/package.json packages/sysdyn-core/package.json
 COPY packages/sysdyn-demo/package.json packages/sysdyn-demo/package.json
+COPY packages/sysdyn-cli/package.json packages/sysdyn-cli/package.json
 
 RUN npm install
 

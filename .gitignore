@@ -16,3 +16,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 .tmp/
 tmp/
+
+# Monte Carlo outcomes are generated artifacts; sample plans are committed.
+outcomes/*.json
+outcomes/*.csv

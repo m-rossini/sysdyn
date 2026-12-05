@@ -70,6 +70,116 @@ const result = simulate(config, { integrator: 'euler' });
 const layout = autoLayout(result.config.model);
 ```
 
+## Monte Carlo plans
+
+A **plan** turns a model into a Monte Carlo experiment: draw uncertain inputs
+from distributions, run `N` times, record scalar outputs, and test boolean
+thresholds. Plans are YAML/JSON files that reference a library model id (or
+inline a full model), and are the unit you edit to "feed different data,
+thresholds, variables and equations".
+
+```yaml
+version: "1"
+plan:
+  id: hp-teams-sweep
+  model: hp-teams          # library id, or an inline model config
+  runs: 1000
+  seed: 42
+  time: { start: 0, stop: 52, dt: 0.5, unit: week }
+  inputs:                  # the "different variables"
+    - variable: incoming_rate
+      distribution: { type: normal, mean: 8, std: 1.5, min: 3 }
+    - variable: learning_rate
+      distribution: { type: uniform, min: 0.15, max: 0.35 }
+  outputs:                 # per-run scalar KPIs
+    - { id: final_delivered, expr: "delivered", at: end }
+    - { id: peak_backlog, expr: "backlog", at: { from: 0, to: 52, reduce: max } }
+  thresholds:              # the "thresholds"
+    - { id: on-time, when: "final_delivered >= 325" }
+    - { id: backlog-safe, when: "peak_backlog < 120" }
+```
+
+Supported distributions: `fixed`, `uniform{min,max}`, `normal{mean,std,min?,max?}`,
+`triangular{min,mode,max}`, `lognormal{mu,sigma}` / `{mean,std}`, and
+`choice{values,weights?}`. `kind: initial` (default `parameter`) samples a stock's
+initial value instead of a parameter. `outputs[].at` is a time, `end`, or a
+`{from,to,reduce}` window with `reduce` one of `max|min|mean|last|first|integral`.
+
+### Running and testing (inside the container)
+
+Everything below executes inside a container via `make` — no host Node install
+is required. The first call builds the dev image (slow once, then cached) and
+compiles `@sysdyn/core` + `@sysdyn/cli`; subsequent calls reuse the image and
+only rebuild packages when their source changes.
+
+```bash
+# 1. Run the sample plan (1000 runs) and save the outcome file.
+make cli ARGS="run plans/hp-teams-sweep.yaml"
+
+# 2. Convert the saved outcome to CSV.
+make cli ARGS="to-csv outcomes/hp-teams-sweep.json"
+
+# 3. Inspect the saved columnar JSON.
+cat outcomes/hp-teams-sweep.json | head -40
+```
+
+Expected output from step 1:
+
+```
+Wrote /app/outcomes/hp-teams-sweep.json (1000 runs, seed 42)
+  on-time: 58.9%
+  backlog-safe: 41.1%
+  healthy-energy: 44.2%
+```
+
+(The file is written to `outcomes/` on the host — `/app/outcomes` inside the
+container is the bind-mounted host directory. Pass rates vary slightly with
+`--runs`; Monte Carlo converges as `N` grows.)
+
+Try your own experiment — copy the plan, edit an input range or threshold, and
+re-run. `--runs` and `--seed` override the plan file, so you can vary them
+without editing YAML:
+
+```bash
+cp plans/hp-teams-sweep.yaml plans/my-tweak.yaml
+# edit plans/my-tweak.yaml (e.g. incoming_rate std, or the "on-time" threshold)
+make cli ARGS="run plans/my-tweak.yaml --seed 123 --runs 5000"
+```
+
+What to check:
+
+- **Reproducibility** — the same seed produces an identical outcome file:
+  run twice with the same `--seed` and `diff` the two JSON files.
+- **Sensitivity** — higher `--runs` makes the pass rates converge to ~1 decimal.
+- **Validation** — a wrong variable name in `inputs` fails with
+  `does not name a known parameter` (or `... stock` for `kind: initial`).
+
+Run the test suite (also in-container):
+
+```bash
+make test        # all packages (61 tests)
+make test-core   # just @sysdyn/core (includes the 22 Monte Carlo tests)
+```
+
+For a one-off shell in the container (e.g. to run the CLI with other flags):
+`make shell`, then `node packages/sysdyn-cli/dist/cli.js help`.
+
+### Outcome files
+
+Runs are saved as **columnar JSON** in `outcomes/` — each input, output and
+threshold is one array indexed by run, so it loads directly as a feature matrix
+for pandas/sklearn or an LLM prompt. `to-csv` flattens it for spreadsheets.
+`outcomes/*.json` and `*.csv` are gitignored; commit plans, not results.
+
+```ts
+import { runMonteCarlo, outcomeToJSON, outcomeToCSV, parsePlanYAML } from '@sysdyn/core';
+
+const plan = parsePlanYAML(yamlText);
+const result = runMonteCarlo(plan, { runs: 1000, seed: 42 }, id => getModel(id));
+const json = outcomeToJSON(result);   // columnar
+const csv  = outcomeToCSV(result);    // flat table
+```
+
 ## Notes
 
 - The app runs as a Vite dev server inside the container (`0.0.0.0:5173`), exposed via port mapping/compose.
