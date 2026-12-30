@@ -11,7 +11,7 @@ COMPOSE := $(shell \
 -include ../workspace/ports.mk
 
 IMAGE := sysdyn:dev
-REGISTRY ?= [IP_ADDRESS]:5000
+REGISTRY ?= 192.168.1.114:5000
 TAG ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo latest)
 APP_DIR := /app
 PORT ?= $(or $(SYSDYN_PORT_DEMO),5173)
