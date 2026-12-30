@@ -11,6 +11,8 @@ COMPOSE := $(shell \
 -include ../workspace/ports.mk
 
 IMAGE := sysdyn:dev
+REGISTRY ?= [IP_ADDRESS]:5000
+TAG ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo latest)
 APP_DIR := /app
 PORT ?= $(or $(SYSDYN_PORT_DEMO),5173)
 VOLUME_FLAGS := $(shell [ "$(CONTAINER_RUNTIME)" = "podman" ] && echo ":Z" || echo "")
@@ -19,7 +21,7 @@ NODE_MODULE_VOLUMES := -v $(APP_DIR)/node_modules -v $(APP_DIR)/packages/sysdyn-
 RUN_BASE := $(CONTAINER_RUNTIME) run --rm $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE)
 RUN_IT := $(CONTAINER_RUNTIME) run --rm -it $(NODE_MODULE_VOLUMES) -v "$(PWD)":$(APP_DIR)$(VOLUME_FLAGS) -w $(APP_DIR) $(IMAGE)
 
-.PHONY: help build test test-core build-core build-cli cli demo demo-image up down logs shell clean
+.PHONY: help build test test-core build-core build-cli cli demo demo-image push up down logs shell clean
 
 help:
 	@echo ""
@@ -48,6 +50,10 @@ check-runtime:
 
 build: check-runtime
 	$(CONTAINER_RUNTIME) build -t $(IMAGE) -f Containerfile .
+
+push: build ## push sysdyn image to the local registry
+	$(CONTAINER_RUNTIME) tag $(IMAGE) $(REGISTRY)/sysdyn/sysdyn:$(TAG)
+	$(CONTAINER_RUNTIME) push $(REGISTRY)/sysdyn/sysdyn:$(TAG)
 
 test: build
 	$(RUN_BASE) npm test
