@@ -29,14 +29,14 @@ Measured: throughput 5.8→9.0, capacity 12→24, energy 60→48, backlog 80→7
   below baseline while backlog explodes. The v2 lesson: starting more
   finishes less.
 
-## v3 — technical debt (planned, `hp-teams-v3`)
+## v3 — technical debt (`hp-teams-v3`, shipped)
 
 New stock `tech_debt`: shortcuts under pressure accrue debt, debt consumes
 capacity as rework, less capacity raises pressure. The failure mode of a
 "high-performing" team. A cohesion term in the rework share is reserved
 for v4.
 
-## v4 — the people release (planned, `hp-teams-v4`)
+## v4 — the people release (`hp-teams-v4`, shipped; `main` holds it)
 
 Three slow stocks interacting:
 - `staff` — hiring/attrition. Capability becomes a per-person average.
