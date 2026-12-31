@@ -25,7 +25,14 @@ RUN_IT := $(CONTAINER_RUNTIME) run --rm -it $(NODE_MODULE_VOLUMES) -v "$(PWD)":$
 
 ##@ Diagnostics
 
-.PHONY: check-runtime check-compose
+.PHONY: check-runtime check-compose doctor
+
+doctor: ## report the container toolchain and current settings
+	@echo "container runtime: $(or $(CONTAINER_RUNTIME),MISSING)"
+	@echo "compose:           $(or $(COMPOSE),MISSING)"
+	@echo "image:             $(IMAGE)"
+	@echo "registry:          $(REGISTRY)"
+	@echo "port:              $(PORT)"
 
 check-runtime: ## fail if no container runtime (podman/docker) is available
 	@if [ -z "$(CONTAINER_RUNTIME)" ]; then \
