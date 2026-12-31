@@ -2,7 +2,10 @@
 
 ##@ Compose
 
-.PHONY: up down logs
+.PHONY: up down logs status
+
+status: check-compose ## show compose service status
+	SYSDYN_ROOT=$(PWD) PORT=$(PORT) $(COMPOSE) ps
 
 up: check-compose ## start the demo via compose (detached, PORT)
 	SYSDYN_ROOT=$(PWD) PORT=$(PORT) $(COMPOSE) up -d --build
