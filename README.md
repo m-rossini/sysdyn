@@ -180,6 +180,26 @@ const json = outcomeToJSON(result);   // columnar
 const csv  = outcomeToCSV(result);    // flat table
 ```
 
+## MCP server
+
+`packages/sysdyn-mcp` exposes the model library and the simulation engine as
+[MCP](https://modelcontextprotocol.io/) tools, so an agent can do what the web
+app does: list, read, create, update, duplicate and delete models, validate
+YAML, run a simulation, and run a Monte Carlo plan.
+
+```bash
+npm run build:mcp          # build core + mcp
+npm run mcp                # stdio server (what an agent spawns)
+node packages/sysdyn-mcp/dist/main.js --http 8765   # Streamable HTTP + /healthz
+```
+
+Tools: `list_models`, `get_model`, `create_model`, `update_model`,
+`delete_model`, `duplicate_model`, `validate_model`, `simulate_model`,
+`run_plan`, `list_concepts`.
+
+The library is the `models/` directory (override with `SYSDYN_MODELS_DIR`), one
+YAML file per model, the same files the app ships.
+
 ## Notes
 
 - The app runs as a Vite dev server inside the container (`0.0.0.0:5173`), exposed via port mapping/compose.
