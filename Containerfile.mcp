@@ -1,0 +1,35 @@
+# Dedicated image for the SysDyn MCP server (HTTP mode for containers).
+# Build: make build-mcp    Push: make push-mcp
+
+FROM node:22-slim AS build
+WORKDIR /app
+
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/sysdyn-core/package.json packages/sysdyn-core/package.json
+COPY packages/sysdyn-demo/package.json packages/sysdyn-demo/package.json
+COPY packages/sysdyn-cli/package.json packages/sysdyn-cli/package.json
+COPY packages/sysdyn-mcp/package.json packages/sysdyn-mcp/package.json
+RUN npm ci
+
+COPY packages/sysdyn-core packages/sysdyn-core
+COPY packages/sysdyn-mcp packages/sysdyn-mcp
+RUN npm run build -w packages/sysdyn-core && npm run build -w packages/sysdyn-mcp
+
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY package.json package-lock.json ./
+COPY packages/sysdyn-core/package.json packages/sysdyn-core/package.json
+COPY packages/sysdyn-demo/package.json packages/sysdyn-demo/package.json
+COPY packages/sysdyn-cli/package.json packages/sysdyn-cli/package.json
+COPY packages/sysdyn-mcp/package.json packages/sysdyn-mcp/package.json
+RUN npm ci --omit=dev && npm cache clean --force
+
+COPY --from=build /app/packages/sysdyn-core/dist packages/sysdyn-core/dist
+COPY --from=build /app/packages/sysdyn-mcp/dist packages/sysdyn-mcp/dist
+# Seed library for the first start of a fresh models volume.
+COPY models models
+
+EXPOSE 8765
+CMD ["node", "packages/sysdyn-mcp/dist/main.js", "--http", "8765"]

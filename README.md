@@ -193,6 +193,10 @@ npm run mcp                # stdio server (what an agent spawns)
 node packages/sysdyn-mcp/dist/main.js --http 8765   # Streamable HTTP + /healthz
 ```
 
+For containers, `make build-mcp` builds a dedicated image (`Containerfile.mcp`,
+HTTP mode on 8765) and `make push-mcp` pushes it to the local registry as
+`192.168.1.114:5000/sysdyn/mcp:<tag>`.
+
 Tools: `list_models`, `get_model`, `create_model`, `update_model`,
 `delete_model`, `duplicate_model`, `validate_model`, `simulate_model`,
 `run_plan`, `list_concepts`.
