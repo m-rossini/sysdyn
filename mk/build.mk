@@ -13,10 +13,17 @@ install: build ## install workspace dependencies in the container
 
 ##@ Build
 
-.PHONY: build push build-core build-cli pull
+.PHONY: build push build-core build-cli build-mcp push-mcp pull
 
 pull: check-runtime ## pull the newest base image
 	$(CONTAINER_RUNTIME) pull node:22-slim
+
+build-mcp: check-runtime ## build the MCP server image (Containerfile.mcp)
+	$(CONTAINER_RUNTIME) build -t $(IMAGE_MCP) -f Containerfile.mcp .
+
+push-mcp: build-mcp ## push the MCP server image to the local registry
+	$(CONTAINER_RUNTIME) tag $(IMAGE_MCP) $(REGISTRY)/sysdyn/mcp:$(TAG)
+	$(CONTAINER_RUNTIME) push $(REGISTRY)/sysdyn/mcp:$(TAG)
 
 build: check-runtime ## build the dev image from Containerfile
 	$(CONTAINER_RUNTIME) build -t $(IMAGE) -f Containerfile .

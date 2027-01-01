@@ -12,6 +12,7 @@ COMPOSE ?= $(shell \
 -include ../workspace/ports.mk
 
 IMAGE ?= sysdyn:dev
+IMAGE_MCP ?= sysdyn-mcp:dev
 REGISTRY ?= 192.168.1.114:5000
 TAG ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo latest)
 APP_DIR := /app
